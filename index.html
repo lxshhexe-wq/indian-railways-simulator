@@ -39,7 +39,38 @@ for(const z of [-4.5,4.5]){box(g,2.7,1.25,.08,glass,0,2.9,z);for(const x of [-1.
 for(const z of [-3.9,3.9])for(const x of [-1.55,1.55]){const wheel=cylinder(g,.62,.62,.25,mat(0x22282c,.3,.7),x,.85,z,Math.PI/2);wheel.rotation.x=Math.PI/2}
 for(const z of [-5.9,5.9]){box(g,2.5,.25,.18,mat(0x20282c),0,.65,z);box(g,.5,.2,.1,yellow,0,1.25,z*1.01)}
 for(let i=0;i<4;i++){const fan=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.07,20),mat(0x26333b,.45,.5));fan.rotation.x=Math.PI/2;fan.position.set(-1.1+i*.72,3.3,0);g.add(fan)}
-box(g,3.2,.12,.25,mat(0x0d263d),0,3.7,0);g.userData.length=12;return g}
+box(g,3.2,.12,.25,mat(0x0d263d),0,3.7,0);
+ // Driver cab interior: control desk, instrument screens, driver's seat and brake/throttle levers.
+ const cabDark=mat(0x17232b,.72,.18),screenMat=new THREE.MeshBasicMaterial({color:0x39c9b1}),seatMat=mat(0x283b49,.82);
+ for(const z of [-4.8,4.8]){
+  box(g,2.72,.18,1.05,cabDark,0,1.55,z);
+  box(g,2.42,.66,.18,cabDark,0,1.98,z+(z>0?-.48:.48));
+  for(const x of [-.78,0,.78]){box(g,.48,.28,.035,screenMat,x,2.15,z+(z>0?-.60:.60));}
+  box(g,.75,.12,.72,seatMat,-.78,1.42,z+(z>0?-1.35:1.35));
+  box(g,.75,.72,.16,seatMat,-.78,1.78,z+(z>0?-1.65:1.65));
+  cylinder(g,.045,.045,.8,yellow,.75,1.95,z+(z>0?-.65:.65));
+  cylinder(g,.045,.045,.65,red,.98,1.9,z+(z>0?-.65:.65));
+ }
+ // Roof-mounted WAP-7 pantograph frames and insulators.
+ for(const z of [-1.9,1.9]){
+  for(const x of [-.82,.82])cylinder(g,.09,.09,.48,mat(0x333c42,.35,.7),x,3.86,z);
+  const base=box(g,1.9,.10,.42,mat(0x343d43,.38,.72),0,4.12,z);
+  for(const x of [-.72,.72]){
+   const leg=cylinder(g,.055,.055,1.1,mat(0x9ba6ab,.28,.8),x,4.55,z);
+   leg.rotation.z=x>0?-.45:.45;
+  }
+  box(g,2.25,.07,.10,mat(0xb6c0c4,.25,.85),0,5.05,z);
+ }
+ // Locomotive bogie side frames and six powered wheelsets.
+ for(const z of [-3.7,3.7]){
+  box(g,2.8,.36,3.15,mat(0x20282d,.48,.55),0,.72,z);
+  for(const x of [-1.35,1.35]){
+   const w=cylinder(g,.66,.66,.27,mat(0x20262a,.28,.8),x,.67,z,Math.PI/2);
+   cylinder(g,.22,.22,.29,mat(0xaab4b9,.28,.82),x,.67,z,Math.PI/2);
+   box(g,.38,.48,.48,mat(0x4b555a,.55,.5),x,.88,z);
+  }
+ }
+ g.userData.length=12;return g}
 function buildCoach(index){
  const g=new THREE.Group();
  const body=mat(0x174a78,.52,.16), dark=mat(0x18232c,.7,.25), frame=mat(0xc5cbd0,.42,.35), stripe=mat(0xe7e4d8,.48,.12), rubber=mat(0x11171c,.85), glassMat=new THREE.MeshPhysicalMaterial({color:0x102e40,roughness:.16,metalness:.28,clearcoat:.8,clearcoatRoughness:.12});
