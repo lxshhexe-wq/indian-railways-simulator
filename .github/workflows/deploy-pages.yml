@@ -21,28 +21,15 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: ''
-
-      - name: Extract simulator project
+      - name: Prepare static simulator site
         run: |
-          mkdir app
-          unzip downloads/Indian_Railways_Simulator_IRX_Starter.zip -d app
-          node -e "const fs=require('fs'); const p='app/vite.config.js'; let s=fs.readFileSync(p,'utf8'); s=s.replace('export default defineConfig({', "export default defineConfig({ base: '/indian-railways-simulator/',"); fs.writeFileSync(p,s)"
-
-      - name: Install dependencies and build
-        working-directory: app
-        run: |
-          npm install
-          npm run build
+          mkdir public
+          cp index.html public/index.html
 
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: app/dist
+          path: public
 
   deploy:
     environment:
