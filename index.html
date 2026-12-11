@@ -11,12 +11,14 @@
 </head>
 <body>
 <div id="loading">LOADING <span>IRX WORLD</span>…</div><div id="scene"></div>
-<div id="top"><div class="brand">IRX <small>INDIAN RAILWAYS SIMULATOR</small></div><div class="pill" id="routeName">WESTERN GHATS • DEMO ROUTE</div></div>
+<div id="top"><div class="brand">IRX <small>INDIAN RAILWAYS SIMULATOR</small></div><div class="pill" id="routeName">MANGALURU • WESTERN GHATS</div></div>
 <div id="help">W / ↑ Throttle · S / ↓ Brake<br>C Camera · H Horn · G Track switch<br>1 Cab view · 2 Chase view · 3 Free overview<br>Use the controls below or your keyboard.</div>
 <div id="hud"><div class="row"><span>LOCOMOTIVE · WAP-7</span><span id="signalText">SIGNAL: GREEN</span></div><div class="speed"><span id="speed">0</span> <span>km/h</span></div><div class="meter"><i id="powerBar"></i></div><div class="row"><span>POWER <b id="power">0%</b></span><span>BRAKE <b id="brake">0%</b></span></div><div class="row"><span>TRACK <b id="track">MAIN LINE</b></span><span>CAMERA <b id="cameraLabel">CHASE</b></span></div><div class="controls"><button id="throttle">THROTTLE +</button><button id="brakeBtn">BRAKE</button><button id="switch">TRACK SWITCH</button></div></div>
 <div id="right"><button id="camera">CAMERA · C</button><button id="horn">HORN · H</button><button id="reset">RESET TRAIN</button></div><div id="toast"></div>
 <script type="module">
 import * as THREE from 'three';
+import { TrainPhysics } from './src/core/TrainPhysics.js';
+import { MANGALURU_ROUTE } from './src/routes/mangaluru.js';
 const mount=document.querySelector('#scene');const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4d8);scene.fog=new THREE.Fog(0x9bc4d8,170,760);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1600);camera.position.set(0,7,20);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
@@ -24,12 +26,12 @@ scene.add(new THREE.HemisphereLight(0xe5f5ff,0x536044,2.0));const sun=new THREE.
 const mat=(color,rough=.75,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
 const grass=mat(0x47744c),darkGrass=mat(0x315d3c),stone=mat(0x656a69),railMat=mat(0x9ca9ad,.27,.85),sleeperMat=mat(0x403a32),yellow=mat(0xf0c34b),white=mat(0xe5e9e7),blue=mat(0x163d65,.42,.35),red=mat(0xb52e26),glass= new THREE.MeshStandardMaterial({color:0x163b4c,metalness:.45,roughness:.15});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.45;ground.receiveShadow=true;scene.add(ground);
-const points=[new THREE.Vector3(0,0,360),new THREE.Vector3(0,0,290),new THREE.Vector3(0,0,220),new THREE.Vector3(0,0,170),new THREE.Vector3(0,0,100),new THREE.Vector3(0,0,35),new THREE.Vector3(12,0,-35),new THREE.Vector3(38,0,-105),new THREE.Vector3(80,0,-175),new THREE.Vector3(135,0,-245),new THREE.Vector3(200,0,-300)];
+const points=MANGALURU_ROUTE.points.map(p=>new THREE.Vector3(...p));
 const route=new THREE.CatmullRomCurve3(points);route.curveType='centripetal';const railOffset=1.15;
 function rail(curve,offset){const pts=[];for(let i=0;i<=300;i++){const p=curve.getPoint(i/300),t=curve.getTangent(i/300),side=new THREE.Vector3(-t.z,0,t.x).normalize();p.addScaledVector(side,offset);p.y=.15;pts.push(p)}const g=new THREE.BufferGeometry().setFromPoints(pts);const mesh=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),500,.075,8,false),railMat);mesh.castShadow=true;scene.add(mesh)}
 function makeTrack(curve){rail(curve,railOffset);rail(curve,-railOffset);for(let i=0;i<420;i++){const t=i/420,p=curve.getPoint(t),tan=curve.getTangent(t),s=new THREE.Vector3(-tan.z,0,tan.x).normalize();const sleeper=new THREE.Mesh(new THREE.BoxGeometry(3.5,.22,.32),sleeperMat);sleeper.position.copy(p);sleeper.position.y=-.02;sleeper.rotation.y=Math.atan2(tan.x,tan.z);sleeper.castShadow=true;sleeper.receiveShadow=true;scene.add(sleeper)}}
 makeTrack(route);
-const sidingPts=[new THREE.Vector3(-3,0,55),new THREE.Vector3(-9,0,15),new THREE.Vector3(-18,0,-30),new THREE.Vector3(-28,0,-80),new THREE.Vector3(-38,0,-120)];const siding=new THREE.CatmullRomCurve3(sidingPts);makeTrack(siding);
+const sidingPts=MANGALURU_ROUTE.sidingPoints.map(p=>new THREE.Vector3(...p));const siding=new THREE.CatmullRomCurve3(sidingPts);makeTrack(siding);
 function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function cylinder(parent,r1,r2,h,material,x,y,z,rot=0){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),material);m.position.set(x,y,z);m.rotation.z=rot;m.castShadow=true;parent.add(m);return m}
 function buildLoco(){const g=new THREE.Group();box(g,3.35,2.25,12,blue,0,2.15,0);box(g,3.38,.23,12.1,white,0,1.08,0);box(g,3.42,.18,11.7,red,0,3.33,0);box(g,3.38,.65,2.7,blue,0,3.55,4.15);box(g,3.38,.65,2.7,blue,0,3.55,-4.15);
@@ -127,7 +129,7 @@ function decorateCoach(g,index){
  const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#102b45';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#f0dca5';ctx.lineWidth=8;ctx.strokeRect(5,5,502,118);ctx.fillStyle='#fff';ctx.font='bold 62px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('S'+(index+1),256,65);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
  for(const side of [-1,1]){const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.28),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));plate.position.set(side*1.72,2.02,0);plate.rotation.y=side*Math.PI/2;g.add(plate);}
  // Extra LHB underframe detail: suspension cylinders, brake discs and visible piping.
- for(const z of [-6.65,6.65]){for(const x of [-1.02,1.02]){const spring=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.42,12),metal);spring.position.set(x,.34,z);g.add(spring);}const beam=box(g,2.35,.10,.18,seatEdge,0,.17,z);}
+ for(const z of [-6.65,6.65]){for(const x of [-1.02,1.02]){const spring=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.42,12),metal);spring.position.set(x,.34,z);g.add(spring);}box(g,2.35,.10,.18,seatEdge,0,.17,0);}
  for(const x of [-1,1]){const pipe=cylinder(g,.045,.045,17,metal,x,.37,0,Math.PI/2);pipe.rotation.x=Math.PI/2;}
 }
 
@@ -148,7 +150,7 @@ const signalLamps=signal(5,35);signal(5,-90);
 function switchLever(){const g=new THREE.Group();cylinder(g,.08,.08,2.4,red,0,1.2,0);const h=box(g,.12,.12,1.8,yellow,0,2.3,0);h.rotation.x=.4;g.position.set(-5,0,35);scene.add(g)}switchLever();
 // Clouds as soft layered spheres
 for(let i=0;i<18;i++){const cl=new THREE.Group();for(let j=0;j<5;j++){const s=new THREE.Mesh(new THREE.SphereGeometry(4+Math.random()*3,12,10),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.62}));s.position.set(j*4,Math.random()*2,Math.random()*2);cl.add(s)}cl.position.set((Math.random()-.5)*350,55+Math.random()*35,-300+Math.random()*500);scene.add(cl)}
-let speed=0,power=0,brake=0,dist=150,switchOn=false,camMode=1;let last=performance.now();const $=s=>document.querySelector(s);function toast(t){$('#toast').textContent=t;$('#toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').style.opacity=0,1500)}
+const physics=new TrainPhysics({massTonnes:1300,maxSpeedKmh:MANGALURU_ROUTE.speedLimitKmh,maxTractionKN:220,maxBrakeKN:180});let speed=0,power=0,brake=0,dist=150,switchOn=false,camMode=1;let last=performance.now();const $=s=>document.querySelector(s);function toast(t){$('#toast').textContent=t;$('#toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').style.opacity=0,1500)}
 function setCamera(mode){camMode=mode;$('#cameraLabel').textContent=['CAB','CHASE','OVERVIEW'][mode];toast(['Cab camera','Chase camera','Route overview'][mode])}
 function toggleSwitch(){switchOn=!switchOn;$('#track').textContent=switchOn?'DIVERGING':'MAIN LINE';toast(switchOn?'Points set to siding':'Points set to main line')}
 function horn(){toast('WAP-7 HORN  •  PEEEEEE!')}
@@ -162,16 +164,16 @@ function updateTrain(){
  putOnTrack(loco,0);
  for(let i=0;i<coaches.length;i++)putOnTrack(coaches[i],16+i*24.5);
 }
-function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-last)/1000);last=now;const target=power*1.18;speed+=((target-speed)*.22-brake*.95)*dt*2.2;speed=Math.max(0,Math.min(125,speed));dist+=speed/3.6*dt;updateTrain();const p=loco.position.clone();const forward=new THREE.Vector3(Math.sin(loco.rotation.y),0,Math.cos(loco.rotation.y));
+function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-last)/1000);last=now;const target=power*1.18;const dynamics=physics.update(dt);speed=dynamics.speedKmh;power=physics.throttle;brake=physics.brake;dist+=speed/3.6*dt;updateTrain();const p=loco.position.clone();const forward=new THREE.Vector3(Math.sin(loco.rotation.y),0,Math.cos(loco.rotation.y));
 if(camMode===1){const desired=p.clone().addScaledVector(forward,-28).add(new THREE.Vector3(0,12,0));camera.position.lerp(desired,.08);camera.lookAt(p.clone().add(new THREE.Vector3(0,2,0)))}
 else if(camMode===0){const eye=p.clone().add(new THREE.Vector3(0,4.2,0)).addScaledVector(forward,1.8);camera.position.lerp(eye,.16);camera.lookAt(eye.clone().addScaledVector(forward,35).add(new THREE.Vector3(0,-2,0)))}
 else{camera.position.lerp(new THREE.Vector3(105,115,145),.025);camera.lookAt(p)}
 $('#speed').textContent=Math.round(speed);$('#power').textContent=Math.round(power*100)+'%';$('#brake').textContent=Math.round(brake*100)+'%';$('#powerBar').style.width=(power*100)+'%';$('#signalText').textContent=speed>95?'SIGNAL: CAUTION':'SIGNAL: GREEN';renderer.render(scene,camera)}
-function throttle(v){power=Math.max(0,Math.min(1,power+v));brake=0}
-function applyBrake(){brake=brake>.2?0:.65;power=0;toast(brake?'Brake applied':'Brake released')}
-$('#throttle').onclick=()=>throttle(.12);$('#brakeBtn').onclick=applyBrake;$('#switch').onclick=toggleSwitch;$('#camera').onclick=()=>setCamera((camMode+1)%3);$('#horn').onclick=horn;$('#reset').onclick=()=>{speed=power=brake=0;dist=150;switchOn=false;$('#track').textContent='MAIN LINE';toast('Train reset')};
-addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='w'||e.key==='ArrowUp')throttle(.1);if(e.key.toLowerCase()==='s'||e.key==='ArrowDown'){brake=Math.min(1,brake+.12);power=0}if(e.key===' '){brake=1;power=0}if(e.key.toLowerCase()==='c')setCamera((camMode+1)%3);if(e.key.toLowerCase()==='h')horn();if(e.key.toLowerCase()==='g')toggleSwitch();if(e.key==='1')setCamera(0);if(e.key==='2')setCamera(1);if(e.key==='3')setCamera(2)});
-addEventListener('keyup',e=>{if(e.key===' '||e.key.toLowerCase()==='s'||e.key==='ArrowDown')brake=0});
+function throttle(v){physics.setThrottle(physics.throttle+v);power=physics.throttle;brake=physics.brake}
+function applyBrake(){physics.setBrake(physics.brake>.2?0:.65);power=physics.throttle;brake=physics.brake;toast(brake?'Brake applied':'Brake released')}
+$('#throttle').onclick=()=>throttle(.12);$('#brakeBtn').onclick=applyBrake;$('#switch').onclick=toggleSwitch;$('#camera').onclick=()=>setCamera((camMode+1)%3);$('#horn').onclick=horn;$('#reset').onclick=()=>{physics.reset();speed=power=brake=0;dist=150;switchOn=false;$('#track').textContent='MAIN LINE';toast('Train reset')};
+addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='w'||e.key==='ArrowUp')throttle(.1);if(e.key.toLowerCase()==='s'||e.key==='ArrowDown'){physics.setBrake(physics.brake+.12);brake=physics.brake;power=0}if(e.key===' '){physics.setBrake(1);brake=1;power=0}if(e.key.toLowerCase()==='c')setCamera((camMode+1)%3);if(e.key.toLowerCase()==='h')horn();if(e.key.toLowerCase()==='g')toggleSwitch();if(e.key==='1')setCamera(0);if(e.key==='2')setCamera(1);if(e.key==='3')setCamera(2)});
+addEventListener('keyup',e=>{if(e.key===' '||e.key.toLowerCase()==='s'||e.key==='ArrowDown')physics.setBrake(0);brake=0});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 $('#loading').style.display='none';setCamera(1);requestAnimationFrame(animate);
 </script></body></html>
