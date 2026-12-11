@@ -119,8 +119,20 @@ function buildCoach(index){
  }
  g.userData.length=22;return g;
 }
+function decorateCoach(g,index){
+ const seat=mat(0x315d83,.82),seatEdge=mat(0x192f43,.8),metal=mat(0xb9c2c7,.35,.65);
+ // Add visible 3AC-style berth/seat modules inside the coach, behind the windows.
+ for(let z=-8.2;z<=8.21;z+=2.72){for(const x of [-.72,.72]){box(g,.78,.16,1.52,seat,x,1.42,z);box(g,.78,.76,.16,seatEdge,x,1.82,z-.66);box(g,.66,.07,1.34,seat,x,1.53,z);}}
+ // Coach class and number boards on both bodysides.
+ const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#102b45';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#f0dca5';ctx.lineWidth=8;ctx.strokeRect(5,5,502,118);ctx.fillStyle='#fff';ctx.font='bold 62px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('S'+(index+1),256,65);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ for(const side of [-1,1]){const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.28),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));plate.position.set(side*1.72,2.02,0);plate.rotation.y=side*Math.PI/2;g.add(plate);}
+ // Extra LHB underframe detail: suspension cylinders, brake discs and visible piping.
+ for(const z of [-6.65,6.65]){for(const x of [-1.02,1.02]){const spring=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.42,12),metal);spring.position.set(x,.34,z);g.add(spring);}const beam=box(g,2.35,.10,.18,seatEdge,0,.17,z);}
+ for(const x of [-1,1]){const pipe=cylinder(g,.045,.045,17,metal,x,.37,0,Math.PI/2);pipe.rotation.x=Math.PI/2;}
+}
+
 const loco=buildLoco();scene.add(loco);
-const coaches=[];for(let i=0;i<6;i++){const c=buildCoach(i);scene.add(c);coaches.push(c)}
+const coaches=[];for(let i=0;i<6;i++){const c=buildCoach(i);decorateCoach(c,i);scene.add(c);coaches.push(c)}
 function placeOnRoute(obj,distance,offset=0){const t=((distance%route.getLength())+route.getLength())%route.getLength()/route.getLength();const p=route.getPointAt(t),tan=route.getTangentAt(t);const side=new THREE.Vector3(-tan.z,0,tan.x).normalize();obj.position.copy(p).addScaledVector(side,offset);obj.position.y=.12;obj.rotation.y=Math.atan2(tan.x,tan.z)}
 // Route environment: layered green ghats, trees, village and station.
 for(let i=0;i<38;i++){const z=-350+i*15;const hill=new THREE.Mesh(new THREE.ConeGeometry(45+Math.random()*45,65+Math.random()*90,7),mat(i%2?0x426f55:0x587d5d));hill.position.set((Math.random()-.5)*480,25-Math.random()*8,z-80);hill.scale.z=1.8;hill.receiveShadow=true;scene.add(hill)}
