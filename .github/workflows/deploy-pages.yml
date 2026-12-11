@@ -25,6 +25,7 @@ jobs:
         run: |
           mkdir public
           cp index.html public/index.html
+          cp -R src public/src
 
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v3
