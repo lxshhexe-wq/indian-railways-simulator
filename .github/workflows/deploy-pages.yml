@@ -3,9 +3,6 @@ name: Build and deploy IRX game
 on:
   push:
     branches: [main]
-    paths:
-      - 'downloads/Indian_Railways_Simulator_IRX_Starter.zip'
-      - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -34,7 +31,7 @@ jobs:
         run: |
           mkdir app
           unzip downloads/Indian_Railways_Simulator_IRX_Starter.zip -d app
-          node -e "const fs=require('fs'); const p='app/vite.config.js'; let s=fs.readFileSync(p,'utf8'); s=s.replace('export default defineConfig({', \"export default defineConfig({ base: '/indian-railways-simulator/',\"); fs.writeFileSync(p,s)"
+          node -e "const fs=require('fs'); const p='app/vite.config.js'; let s=fs.readFileSync(p,'utf8'); s=s.replace('export default defineConfig({', "export default defineConfig({ base: '/indian-railways-simulator/',"); fs.writeFileSync(p,s)"
 
       - name: Install dependencies and build
         working-directory: app
